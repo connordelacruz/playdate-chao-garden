@@ -282,8 +282,7 @@ class('ChaoEatingState', {
 function ChaoEatingState:enter()
     self.chao:eat()
     local eatingDuration = 2000
-    -- TODO: self.timer, remove on exit() (consistency and all that)
-    pd.timer.performAfterDelay(eatingDuration, function ()
+    self.timer = pd.timer.new(eatingDuration, function ()
         self.chao:setState(kIdle)
     end)
     -- Shrinking animation for item
@@ -296,6 +295,9 @@ function ChaoEatingState:update()
 end
 
 function ChaoEatingState:exit()
+    if self.timer ~= nil then
+        self.timer:remove()
+    end
     self.chao:pauseEatingAnimation()
     self.chao:removeItem()
 end

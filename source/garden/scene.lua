@@ -12,7 +12,10 @@ local gfx <const> = pd.graphics
 -- ================================================================================
 -- Chao Garden Scene Class
 -- ================================================================================
-class('GardenScene').extends(gfx.sprite)
+-- TODO: Scene class, default name, save stuff on remove?
+class('GardenScene', {
+    name = 'garden-scene',
+}).extends(gfx.sprite)
 
 function GardenScene:init()
     -- Background
@@ -27,17 +30,11 @@ function GardenScene:init()
     -- TODO: move this to Chao:init() since it now can reference this scene?
     self.statusPanel:setChao(self.chao)
     -- Item Manager
-    self.itemManager = ItemManager()
+    self.itemManager = ItemManager(self)
     -- Shop Button + shop panel
     self.shopButton = ShopButton(self.cursor, self.itemManager)
     -- Minigame Gameboys
-    -- TODO: prob just 1, scale it up, transition to scene with list of games
     self.gb = Gameboy(SCREEN_WIDTH - 24, 16)
-    -- local gb2 = Gameboy(gb1.x - gb1.width, 16)
-    -- self.gameboys = {
-    --     gb1,
-    --     gb2,
-    -- }
 
     -- Boundary collisions
     self:createBoundaries()

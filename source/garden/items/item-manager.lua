@@ -27,7 +27,8 @@ local kItemDefaultY <const> = 64
 -- ===============================================================================
 class('ItemManager').extends()
 
-function ItemManager:init()
+function ItemManager:init(gardenScene)
+    self.scene = gardenScene
     -- Items currently in the garden
     self.items = {}
 
@@ -38,9 +39,13 @@ function ItemManager:init()
         -- Attempt to load data
         self:loadData()
         -- Register save function
-        DATA_MANAGER:registerSaveFunction(kDataFilename, function()
-            self:saveData()
-        end)
+        DATA_MANAGER:registerSaveFunction(
+            kDataFilename,
+            function()
+                self:saveData()
+            end,
+            self.scene.name
+        )
     end
 end
 

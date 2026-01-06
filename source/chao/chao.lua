@@ -351,9 +351,13 @@ function Chao:init(gardenScene, gardenCenterX, gardenCenterY)
     -- Attempt to load data
     self:loadData()
     -- Register save function
-    DATA_MANAGER:registerSaveFunction(kDataFilename, function ()
-        self:saveData()
-    end)
+    DATA_MANAGER:registerSaveFunction(
+        kDataFilename,
+        function ()
+            self:saveData()
+        end,
+        self.scene.name
+    )
     -- ================================================================================
     -- Spritesheets/Animations + Sound Effects
     -- ================================================================================

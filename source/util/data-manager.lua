@@ -4,6 +4,13 @@ local pd <const> = playdate
 local gfx <const> = pd.graphics
 
 -- ===============================================================================
+-- Constants
+-- ===============================================================================
+
+-- Default scene name if none is provided
+local kDefaultSceneName <const> = 'no-scene'
+
+-- ===============================================================================
 -- Data Manager Class
 -- ===============================================================================
 class('DataManager').extends()
@@ -19,9 +26,11 @@ function DataManager:init()
     end
 end
 
+-- TODO: LOGGING FOR REGISTER FUNCS!
+
 function DataManager:registerSaveFunction(key, func, scene)
     if scene == nil then
-        scene = 'no-scene'
+        scene = kDefaultSceneName
     end
     if self.saveFunctions[scene] == nil then
         self.saveFunctions[scene] = {}
@@ -31,9 +40,18 @@ function DataManager:registerSaveFunction(key, func, scene)
     end
 end
 
-function DataManager:deregisterSaveFunction(key)
-    if self.saveFunctions[key] ~= nil then
+function DataManager:deregisterSaveFunction(key, scene)
+    if scene == nil then
+        scene = kDefaultSceneName
+    end
+    if type(self.saveFunctions[scene]) == 'table' and self.saveFunctions[scene][key] ~= nil then
         self.saveFunctions[key] = nil
+    end
+end
+
+function DataManager:deregisterAllSceneSaveFunctions(scene)
+    if self.saveFunctions[scene] ~= nil then
+        self.saveFunctions[scene] = nil
     end
 end
 

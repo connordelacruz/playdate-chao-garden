@@ -2,18 +2,44 @@ local pd <const> = playdate
 local gfx <const> = pd.graphics
 
 -- ===============================================================================
+-- Scene Class
+-- ===============================================================================
+class('Scene', {
+    -- Identifier for scene
+    name = 'unnamed-scene',
+}).extends(gfx.sprite)
+
+-- TODO: TEST THESE?!
+
+function Scene:save()
+    DATA_MANAGER:saveAllInScene(self.name)
+end
+
+function Scene:deregisterSaveFunctions()
+    DATA_MANAGER:deregisterAllSceneSaveFunctions(self.name)
+end
+
+-- Function to call before cleaning up a scene.
+-- By default, calls all save functions relating to this scene, then deregisters them.
+function Scene:exit()
+    DEBUG_MANAGER:vPrint(self.className .. ': Scene exit() called')
+    self:save()
+    self:deregisterSaveFunctions()
+end
+
+-- ===============================================================================
 -- Transition Helpers
 -- ===============================================================================
 -- Pre-compute fade out rects since it's expensive 
 -- TODO: get a better idea of how this works and document it
 local fadedRects = {}
-for i = 0, 1, 0.01 do
+for alpha = 0, 1, 0.01 do
     local fadedImage = gfx.image.new(400, 240)
     gfx.pushContext(fadedImage)
-    local filledRect = gfx.image.new(400, 240, gfx.kColorBlack)
-    filledRect:drawFaded(0, 0, i, gfx.image.kDitherTypeBayer8x8)
+        local filledRect = gfx.image.new(400, 240, gfx.kColorBlack)
+        filledRect:drawFaded(0, 0, alpha, gfx.image.kDitherTypeBayer8x8)
     gfx.popContext()
-    fadedRects[math.floor(i * 100)] = fadedImage
+    fadedRects[math.floor(alpha * 100)] = fadedImage
 end
 -- Loop doesn't add last image, so here it is manually
 fadedRects[100] = gfx.image.new(400, 240, gfx.kColorBlack)
@@ -30,10 +56,21 @@ class('SceneManager').extends()
 -- TODO: most pressing (pun not intended) is that inputs still get parsed mid transition
 
 function SceneManager:init()
+    -- Timer length for transition
     self.transitionTime = 1000
+    -- Whether we're currently transitioning
     self.transitioning = false
+    -- The current scene. Gets set after transitioning to a scene.
+    self.currentScene = nil
+    -- Scene we should transition to. Gets set in switchScene().
+    self.newScene = nil
 end
 
+-- --------------------------------------------------------------------------------
+-- Scene Management Functions
+-- --------------------------------------------------------------------------------
+
+-- Switch the current scene to a new one.
 function SceneManager:switchScene(scene, ...)
     if self.transitioning then
         return
@@ -46,6 +83,47 @@ function SceneManager:switchScene(scene, ...)
 
     self:startTransition()
 end
+
+-- Load first scene (no transitions).
+function SceneManager:loadInitialScene(scene, ...)
+    self.newScene = scene
+    local args = {...}
+    self.sceneArgs = args
+    self:loadNewScene()
+end
+
+function SceneManager:loadNewScene()
+    if self.currentScene ~= nil then
+        self:cleanupScene()
+    end
+    -- Initialize scene class stored in self.newScene
+    self.newScene(table.unpack(self.sceneArgs))
+    -- Update references to scenes
+    self.currentScene = self.newScene
+    self.newScene = nil
+end
+
+function SceneManager:cleanupScene()
+    -- Tell current scene to exit
+    self.currentScene:exit()
+    -- Remove all sprites
+    gfx.sprite.removeAll()
+    -- Remove timers
+    self:removeAllTimers()
+end
+
+function SceneManager:removeAllTimers()
+    local timers = pd.timer.allTimers()
+    for i=1,#timers do
+        timers[i]:remove()
+    end
+end
+
+-- --------------------------------------------------------------------------------
+-- Transition Functions
+-- --------------------------------------------------------------------------------
+
+-- TODO: clean up and organize borrowed code
 
 function SceneManager:startTransition()
     -- Fade out old scene timer
@@ -92,28 +170,6 @@ function SceneManager:createTransitionSprite()
     return transitionSprite
 end
 
--- TODO: explain
 function SceneManager:getFadedImage(alpha)
     return fadedRects[math.floor(alpha * 100)]
-end
-
-function SceneManager:loadNewScene()
-    self:cleanupScene()
-    -- Initialize scene class stored in self.newScene
-    self.newScene(table.unpack(self.sceneArgs))
-end
-
-function SceneManager:cleanupScene()
-    -- TODO: Save scene data! Then remove save handlers
-    -- Remove all sprites
-    gfx.sprite.removeAll()
-    -- Remove timers
-    self:removeAllTimers()
-end
-
-function SceneManager:removeAllTimers()
-    local timers = pd.timer.allTimers()
-    for i=1,#timers do
-        timers[i]:remove()
-    end
 end

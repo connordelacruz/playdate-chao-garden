@@ -47,7 +47,7 @@ DEBUG_MANAGER:setFlag(DEBUG_FLAGS.verbose)
 -- Scenes
 -- --------------------------------------------------------------------------------
 -- Skip title scene, go straight into garden.
-DEBUG_MANAGER:setFlag(DEBUG_FLAGS.skipTitle)
+-- DEBUG_MANAGER:setFlag(DEBUG_FLAGS.skipTitle)
 
 -- --------------------------------------------------------------------------------
 -- Rings
@@ -123,12 +123,11 @@ SCENES = {
     title = TitleScene,
     garden = GardenScene,
 }
--- Scene to load on game start
-local startingScene = DEBUG_MANAGER:isFlagSet(DEBUG_FLAGS.skipTitle) and SCENES.garden or SCENES.title
--- TODO: hack so it doesn't transition on initial load, but it would be nicer to let the manager initialize shit:
-startingScene()
 -- Scene Manager
 SCENE_MANAGER = SceneManager()
+-- Scene to load on game start
+local startingScene = DEBUG_MANAGER:isFlagSet(DEBUG_FLAGS.skipTitle) and SCENES.garden or SCENES.title
+SCENE_MANAGER:loadInitialScene(startingScene)
 
 -- ===============================================================================
 -- Game Loop

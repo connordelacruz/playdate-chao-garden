@@ -15,7 +15,7 @@ local gfx <const> = pd.graphics
 -- TODO: Scene class, default name, save stuff on remove?
 class('GardenScene', {
     name = 'garden-scene',
-}).extends(gfx.sprite)
+}).extends('Scene')
 
 function GardenScene:init()
     -- Background

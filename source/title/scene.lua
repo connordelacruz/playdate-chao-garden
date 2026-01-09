@@ -4,7 +4,9 @@ local gfx <const> = pd.graphics
 -- ================================================================================
 -- Title Screen Scene Class
 -- ================================================================================
-class('TitleScene').extends(gfx.sprite)
+class('TitleScene', {
+    name = 'title-scene',
+}).extends('Scene')
 
 function TitleScene:init()
     TitleScene.super.init(self)
